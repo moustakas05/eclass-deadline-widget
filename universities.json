@@ -1,0 +1,16 @@
+{
+  "source": "https://docs.openeclass.org/el/4.3/installations",
+  "note": "Seed catalog based on the official Open eClass installations directory. Entries are candidates only; URLs, authentication methods and current compatibility must be verified before enabling login.",
+  "universities": [
+    {"id": "uowm", "name": "Πανεπιστήμιο Δυτικής Μακεδονίας", "name_en": "University of Western Macedonia", "url": "https://eclass.uowm.gr/", "auth_method": "cas", "status": "supported"},
+    {"id": "auth", "name": "Αριστοτέλειο Πανεπιστήμιο Θεσσαλονίκης", "name_en": "Aristotle University of Thessaloniki", "url": "https://eclass.auth.gr/", "auth_method": "unknown", "status": "catalog_only"},
+    {"id": "uoa", "name": "Εθνικό και Καποδιστριακό Πανεπιστήμιο Αθηνών", "name_en": "National and Kapodistrian University of Athens", "url": "https://eclass.uoa.gr/", "auth_method": "unknown", "status": "catalog_only"},
+    {"id": "aegean", "name": "Πανεπιστήμιο Αιγαίου", "name_en": "University of the Aegean", "url": "https://eclass.aegean.gr/", "auth_method": "unknown", "status": "catalog_only"},
+    {"id": "upatras", "name": "Πανεπιστήμιο Πατρών", "name_en": "University of Patras", "url": "https://eclass.upatras.gr/", "auth_method": "unknown", "status": "catalog_only"},
+    {"id": "uth", "name": "Πανεπιστήμιο Θεσσαλίας", "name_en": "University of Thessaly", "url": "https://eclass.uth.gr/", "auth_method": "unknown", "status": "catalog_only"},
+    {"id": "duth", "name": "Δημοκρίτειο Πανεπιστήμιο Θράκης", "name_en": "Democritus University of Thrace", "url": "https://eclass.duth.gr/", "auth_method": "unknown", "status": "catalog_only"},
+    {"id": "unipi", "name": "Πανεπιστήμιο Πειραιώς", "name_en": "University of Piraeus", "url": "https://eclass.unipi.gr/", "auth_method": "unknown", "status": "catalog_only"},
+    {"id": "panteion", "name": "Πάντειο Πανεπιστήμιο", "name_en": "Panteion University", "url": "https://openeclass.panteion.gr/", "auth_method": "unknown", "status": "catalog_only"},
+    {"id": "uom", "name": "Πανεπιστήμιο Μακεδονίας", "name_en": "University of Macedonia", "url": "https://openeclass.uom.gr/", "auth_method": "unknown", "status": "catalog_only"}
+  ]
+}
