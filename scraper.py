@@ -27,7 +27,7 @@ import re
 import sqlite3
 import sys
 import time
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
@@ -108,7 +108,7 @@ def load_config(path: Path = CONFIG_PATH) -> Config:
   if "url" not in raw:
     sys.exit("config.json must contain the key 'url'.")
   base_url = str(raw["url"]).strip()
-  parsed_url = requests.utils.urlparse(base_url)
+  parsed_url = urlparse(base_url)
   if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
     sys.exit("The configured Open eClass URL must be a valid HTTP(S) URL.")
   university_id = str(raw.get("university_id", "uowm"))
@@ -209,8 +209,8 @@ class EClassClient:
         portfolio_url, timeout=self.cfg.timeout
     )
     portfolio_resp.raise_for_status()
-    expected_host = requests.utils.urlparse(self.cfg.base_url).netloc
-    final_url = requests.utils.urlparse(portfolio_resp.url)
+    expected_host = urlparse(self.cfg.base_url).netloc
+    final_url = urlparse(portfolio_resp.url)
     is_logged_in = (
         final_url.netloc == expected_host
         and final_url.path.endswith("/portfolio.php")
