@@ -76,6 +76,11 @@ def main() -> None:
         credential_file = login_ui._credential_path(university_id)
         if credential_file.exists():
           credential_file.unlink()
+        # If the legacy UOWM .env was used, remove it too; otherwise the
+        # scraper would keep reloading the same rejected credentials.
+        legacy_env = BASE_DIR / ".env"
+        if university_id == "uowm" and legacy_env.exists():
+          legacy_env.unlink()
         creds = login_ui.prompt_credentials(
             university_id=university_id,
             university_name=university["name"],
