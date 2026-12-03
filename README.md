@@ -1,40 +1,37 @@
-# Open eClass Deadline Widget
+## Summary
 
-A Python desktop widget that collects assignment deadlines from Open eClass and displays them with live countdowns.
+This pull request introduces the initial groundwork for supporting multiple Greek universities that use Open eClass.
 
-## University selection
+The goal is to make the application configurable for different universities while preserving the existing UOWM functionality.
 
-At startup, choose an institution from the built-in Greek Open eClass catalog in `universities.json`. The catalog is seeded from the [official Open eClass installations directory](https://docs.openeclass.org/el/4.3/installations); listed URLs are candidates and should be rechecked because installations can change.
+## Changes made
 
-**Current authentication support:** University of Western Macedonia (UOWM) is the only enabled and previously implemented CAS integration. Other universities are deliberately marked `catalog_only`: their login flows and page structures have not yet been verified. Selecting one displays an explanation and exits safely rather than trying UOWM-specific login assumptions.
+- Added a predefined catalog of Greek universities in `universities.json`.
+- Added a university selection menu to the login interface.
+- Added university-specific credential file handling.
+- Added separate SQLite database files for each university.
+- Updated the startup process to use the selected university's configuration.
+- Made parts of the existing CAS login handling more configurable.
+- Updated the README with information about the new structure and university compatibility.
 
-## Changes in the multi-university branch
+## Current limitations
 
-- Startup university picker; selected institution is saved in `config.json`.
-- Per-university SQLite database names, preventing course-code collisions between institutions.
-- Per-university credential files (`.env.<university_id>`) so credentials are not accidentally reused when switching institutions.
-- Generic CAS login configuration and post-login validation against the selected eClass host.
-- Existing UOWM `.env` and `eclass.db` are retained for backward compatibility.
-
-## Run from source
-
-1. Install dependencies with `pip install -r requirements.txt`.
-2. Keep `universities.json` next to `runner.py`.
-3. Run `python runner.py`.
-4. Select UOWM to use the currently supported login adapter.
-
-## Packaged build
-
-Include `universities.json` alongside `runner.exe` and `config.json` in the packaged folder. The packaging workflow/spec must also bundle this JSON file.
-
-## Security note
-
-Credential storage remains file-based for now to avoid a dependency change in this first architecture step. Keep `.env*` files private and out of Git. A later change should migrate storage to Windows Credential Manager / Python keyring.
+- UOWM remains the only university currently marked as supported.
+- Other universities are included as catalog entries, but their authentication and synchronization have not yet been implemented or verified.
+- The application still uses the existing web-scraping approach.
+- Open eClass API integration is **not included** in this pull request.
 
 ## Next steps
 
-1. Verify additional university URLs and authentication providers with volunteers.
-2. Implement and test a separate adapter for each confirmed login flow.
-3. Compare Open eClass versions and assignment-page markup.
-4. Evaluate official API access where institutions enable it.
-5. Add automated tests and CI before enabling more universities.
+1. Investigate Open eClass API authentication and available endpoints.
+2. Implement API-based course and assignment synchronization.
+3. Test compatibility with additional Greek universities.
+4. Improve credential storage security.
+
+## Testing
+
+The changes have not yet undergone full end-to-end testing. Further testing is needed on the local Windows environment.
+
+## Review
+
+This is an initial implementation for review. The changes should not be merged into `main` until they have been inspected and tested.
