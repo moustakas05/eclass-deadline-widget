@@ -95,6 +95,9 @@ class Config:
   timeout: int
   delay: float
   user_agent: str
+  university_id: str
+  university_name: str
+  auth_method: str
 
 
 def load_config(path: Path = CONFIG_PATH) -> Config:
@@ -104,23 +107,38 @@ def load_config(path: Path = CONFIG_PATH) -> Config:
     raw = json.load(f)
   if "url" not in raw:
     sys.exit("config.json must contain the key 'url'.")
-  db_path = Path(raw.get("db_path", "eclass.db"))
+  base_url = str(raw["url"]).strip()
+  parsed_url = requests.utils.urlparse(base_url)
+  if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
+    sys.exit("The configured Open eClass URL must be a valid HTTP(S) URL.")
+  university_id = str(raw.get("university_id", "uowm"))
+  university_name = str(raw.get("university_name", "University of Western Macedonia"))
+  auth_method = str(raw.get("auth_method", "cas" if university_id == "uowm" else "unknown"))
+  default_db = "eclass.db" if university_id == "uowm" else f"eclass_{university_id}.db"
+  db_path = Path(raw.get("db_path", default_db))
   if not db_path.is_absolute():
     db_path = BASE_DIR / db_path
   return Config(
-      base_url=raw["url"].rstrip("/") + "/",
+      base_url=base_url.rstrip("/") + "/",
       db_path=str(db_path),
       timeout=int(raw.get("timeout", 20)),
       delay=float(raw.get("delay_seconds", 1.0)),
       user_agent=raw.get("user_agent", "Mozilla/5.0 (eclass-deadline-scraper)"),
+      university_id=university_id,
+      university_name=university_name,
+      auth_method=auth_method,
   )
 
 
-def load_credentials() -> tuple[str, str]:
-  env_path = BASE_DIR / ".env"
+def load_credentials(university_id: str = "uowm") -> tuple[str, str]:
+  safe_id = "".join(c for c in university_id if c.isalnum() or c in "-_")
+  env_path = BASE_DIR / f".env.{safe_id}"
+  if not env_path.exists() and university_id == "uowm":
+    # Migrate transparently from the original single-university credential file.
+    env_path = BASE_DIR / ".env"
   if not env_path.exists():
-    sys.exit(f".env file not found: {env_path}")
-  load_dotenv(env_path, encoding="utf-8")
+    sys.exit(f"Credential file not found for university '{university_id}'.")
+  load_dotenv(env_path, override=True, encoding="utf-8")
   username = os.getenv("ECLASS_USERNAME")
   password = os.getenv("ECLASS_PASSWORD")
   if not username or not password:
@@ -143,6 +161,12 @@ class EClassClient:
     return BeautifulSoup(resp.text, "html.parser")
 
   def login(self, username: str, password: str) -> None:
+    if self.cfg.auth_method != "cas":
+      raise SystemExit(
+          f"Authentication method '{self.cfg.auth_method}' is not supported "
+          f"for {self.cfg.university_name} yet."
+      )
+
     self.session.headers.update({
         "User-Agent": (
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -179,14 +203,25 @@ class EClassClient:
     )
     post_resp.raise_for_status()
 
+    # Confirm the session can reach this installation's authenticated portfolio.
+    portfolio_url = urljoin(self.cfg.base_url, "main/portfolio.php")
+    portfolio_resp = self.session.get(
+        portfolio_url, timeout=self.cfg.timeout
+    )
+    portfolio_resp.raise_for_status()
+    expected_host = requests.utils.urlparse(self.cfg.base_url).netloc
+    final_url = requests.utils.urlparse(portfolio_resp.url)
     is_logged_in = (
-        "sso.uowm.gr" not in post_resp.url
-        and "portfolio.php" in post_resp.text
+        final_url.netloc == expected_host
+        and final_url.path.endswith("/portfolio.php")
+        and not BeautifulSoup(portfolio_resp.text, "html.parser").find(
+            "input", {"type": "password"}
+        )
     )
     if not is_logged_in:
-      sys.exit("SSO Login failed: check the credentials in the .env file.")
+      sys.exit("CAS login failed: check the credentials and try again.")
 
-    log.info("SSO Login successful.")
+    log.info("CAS login successful for %s.", self.cfg.university_name)
 
   def discover_courses(self) -> dict[str, str]:
     soup = self._get(urljoin(self.cfg.base_url, "main/portfolio.php"))
@@ -388,7 +423,7 @@ def main(username: str | None = None, password: str | None = None) -> None:
   )
   cfg = load_config()
   if not username or not password:
-    username, password = load_credentials()
+    username, password = load_credentials(cfg.university_id)
 
   client = EClassClient(cfg)
   client.login(username, password)
