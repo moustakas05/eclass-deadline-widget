@@ -29,7 +29,7 @@ Include `universities.json` alongside `runner.exe` and `config.json` in the pack
 
 ## Security note
 
-Credential storage remains file-based for now to avoid a dependency change in this first architecture step. Keep `.env*` files private and out of Git. A later change should migrate storage to Windows Credential Manager / Python keyring.
+Credential storage remains file-based for now to avoid a dependency change in this first architecture step. 
 
 ## Next steps
 
