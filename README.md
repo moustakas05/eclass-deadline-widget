@@ -28,10 +28,5 @@ The goal is to make the application configurable for different universities whil
 3. Test compatibility with additional Greek universities.
 4. Improve credential storage security.
 
-## Testing
 
-The changes have not yet undergone full end-to-end testing. Further testing is needed on the local Windows environment.
 
-## Review
-
-This is an initial implementation for review. The changes should not be merged into `main` until they have been inspected and tested.
